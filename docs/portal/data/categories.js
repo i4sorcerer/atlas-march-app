@@ -434,6 +434,14 @@ window.CATEGORIES = [
           { id: "esp32", title: "认识 ESP32", emoji: "📡", desc: "能连 WiFi 和蓝牙的迷你电脑板", url: "../topics/topic.html?id=esp32", ready: true },
           { id: "safety", title: "安全小课堂", emoji: "⚠️", desc: "用剪刀、胶枪、电池的安全守则", url: "../topics/topic.html?id=safety", ready: true }
         ]
+      },
+      {
+        id: "puzzle-build",
+        name: "益智拼搭",
+        emoji: "🧩",
+        topics: [
+          { id: "magic-snake", title: "百变魔尺大冒险", emoji: "🐍", desc: "我带你玩 3 种难度、9 个造型，一步一步闯关", url: "../topics/magic-snake.html", ready: true }
+        ]
       }
     ]
   },
