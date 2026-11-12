@@ -776,6 +776,7 @@ a:focus-visible {
   gap: 12px;
 }
 .ms-gallery-card {
+  position: relative;
   display: grid;
   grid-template-columns: 86px minmax(0, 1fr);
   gap: 12px;
@@ -1054,4 +1055,418 @@ a:focus-visible {
   .ms-board.is-complete .ms-seg i {
     animation: none;
   }
+}
+
+/* =========================================================================
+ *  实物折法手册补充样式
+ * ========================================================================= */
+
+.ms-ready-strip {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+  margin-bottom: 18px;
+}
+.ms-ready-strip > div {
+  display: grid;
+  grid-template-columns: 34px 1fr;
+  grid-template-rows: auto auto;
+  column-gap: 10px;
+  align-items: center;
+  padding: 12px 14px;
+  background: rgba(255, 255, 255, .9);
+  border: 2px solid #fff;
+  border-radius: 17px;
+  box-shadow: var(--ms-shadow-small);
+}
+.ms-ready-strip b {
+  grid-row: 1 / span 2;
+  display: grid;
+  width: 31px;
+  height: 31px;
+  place-items: center;
+  color: #fff;
+  font-size: 15px;
+  background: var(--ms-blue);
+  border-radius: 50%;
+  box-shadow: 0 3px 0 var(--ms-blue-dark);
+}
+.ms-ready-strip span { font-size: 14px; font-weight: 700; }
+.ms-ready-strip small { color: var(--ms-soft); font-size: 11px; line-height: 1.3; }
+
+.ms-guide-shell {
+  display: grid;
+  grid-template-columns: minmax(0, 1.25fr) minmax(290px, .75fr);
+  gap: 16px;
+  align-items: start;
+}
+.ms-guide-side {
+  position: sticky;
+  top: 146px;
+  padding: 22px;
+  background: rgba(255, 255, 255, .96);
+  border: 3px solid #fff;
+  border-radius: 25px;
+  box-shadow: var(--ms-shadow);
+}
+.ms-step-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  color: var(--ms-red);
+  font-size: 12px;
+  font-weight: 700;
+}
+.ms-step-top span:last-child {
+  padding: 4px 9px;
+  color: #5d658e;
+  font-size: 11px;
+  background: #f0f3ff;
+  border-radius: 999px;
+}
+.ms-step-title {
+  margin: 9px 0 5px;
+  font-size: clamp(22px, 3vw, 29px);
+  line-height: 1.3;
+}
+.ms-step-copy {
+  color: #4f5681;
+  font-size: 15px;
+  line-height: 1.7;
+}
+.ms-step-check {
+  margin-top: 13px;
+  padding: 12px 14px;
+  color: #69501e;
+  font-size: 13px;
+  line-height: 1.55;
+  background: #fff8df;
+  border: 2px dashed rgba(217, 165, 47, .55);
+  border-radius: 14px;
+}
+.ms-step-dots {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  margin-top: 17px;
+}
+.ms-step-dots button {
+  display: grid;
+  width: 31px;
+  height: 31px;
+  place-items: center;
+  color: #7a81a9;
+  font-size: 11px;
+  font-weight: 900;
+  cursor: pointer;
+  background: #eef2ff;
+  border: 2px solid transparent;
+  border-radius: 10px;
+  transition: transform .14s, background .14s;
+}
+.ms-step-dots button:hover { transform: translateY(-2px); }
+.ms-step-dots button.is-past { color: #187451; background: #e5f8ef; }
+.ms-step-dots button.is-current {
+  color: #fff;
+  background: var(--ms-blue);
+  border-color: #dbe5ff;
+  box-shadow: 0 3px 0 var(--ms-blue-dark);
+}
+.ms-step-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 9px;
+  margin-top: 17px;
+}
+.ms-step-actions .ms-tool { min-height: 48px; }
+.ms-step-actions .ms-tool:disabled {
+  color: #b1b6cd;
+  cursor: not-allowed;
+  background: #f2f3f8;
+  transform: none;
+}
+.ms-step-listen {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-top: 10px;
+}
+.ms-step-listen .tts-btn { padding: 8px 12px; font-size: 12px; }
+.ms-step-tip {
+  margin-top: 13px;
+  padding: 10px 12px;
+  color: #747aa3;
+  font-size: 12px;
+  line-height: 1.55;
+  background: #f7f8ff;
+  border-radius: 12px;
+}
+
+.ms-board-legend {
+  display: flex;
+  justify-content: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-top: 10px;
+  color: #777eaa;
+  font-size: 11px;
+}
+.ms-board-legend span { display: inline-flex; align-items: center; gap: 5px; }
+.ms-board-legend i {
+  display: inline-block;
+  width: 13px;
+  height: 13px;
+  border-radius: 4px;
+}
+.legend-live { background: linear-gradient(145deg, #7eaeff, var(--ms-blue)); }
+.legend-ghost { background: rgba(61, 120, 232, .06); border: 1px dashed rgba(61, 120, 232, .3); }
+.legend-focus { background: #fff3bd; border: 2px solid var(--ms-gold-dark); }
+
+.ms-joint-focus {
+  position: absolute;
+  z-index: 7;
+  display: grid;
+  width: calc(100% / 9);
+  height: calc(100% / 9);
+  place-items: center;
+  pointer-events: none;
+}
+.ms-joint-focus span {
+  display: block;
+  width: 46%;
+  height: 46%;
+  border: 4px solid var(--ms-gold-dark);
+  border-radius: 50%;
+  box-shadow: 0 0 0 7px rgba(255, 209, 102, .25), 0 0 0 13px rgba(255, 209, 102, .12);
+  animation: ms-joint-pulse 1s ease-in-out infinite;
+}
+@keyframes ms-joint-pulse {
+  50% { transform: scale(1.15); opacity: .72; }
+}
+.ms-fold-arrow {
+  position: absolute;
+  z-index: 8;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: calc(100% / 9);
+  height: calc(100% / 9);
+  color: #8f6509;
+  pointer-events: none;
+}
+.ms-fold-arrow b {
+  display: grid;
+  width: 72%;
+  height: 72%;
+  place-items: center;
+  font-size: clamp(19px, 3vw, 33px);
+  line-height: 1;
+  background: rgba(255, 248, 220, .94);
+  border: 2px solid var(--ms-gold-dark);
+  border-radius: 50%;
+  box-shadow: 0 4px 10px rgba(66, 73, 145, .15);
+}
+.ms-fold-arrow small {
+  position: absolute;
+  bottom: -2px;
+  padding: 1px 5px;
+  color: #6a4d09;
+  font-size: 9px;
+  font-weight: 900;
+  background: #fff8dc;
+  border-radius: 999px;
+}
+.ms-next-direction {
+  position: absolute;
+  z-index: 6;
+  height: 0;
+  border-top: 3px dashed var(--ms-gold-dark);
+  transform-origin: 0 50%;
+  pointer-events: none;
+}
+.ms-next-direction::after {
+  content: "";
+  position: absolute;
+  top: -6px;
+  right: -3px;
+  width: 0;
+  height: 0;
+  border-top: 5px solid transparent;
+  border-bottom: 5px solid transparent;
+  border-left: 8px solid var(--ms-gold-dark);
+}
+
+.ms-result-symbol { font-size: 42px; line-height: 1.2; }
+
+.ms-gallery-detail {
+  display: grid;
+  grid-template-columns: minmax(220px, .7fr) minmax(0, 1.3fr);
+  gap: 22px;
+  align-items: center;
+  margin-top: 16px;
+  padding: 22px;
+  background: rgba(255, 255, 255, .94);
+  border: 3px solid #fff;
+  border-radius: 25px;
+  box-shadow: var(--ms-shadow);
+}
+.ms-gallery-preview { width: min(100%, 360px); margin: 0 auto; }
+.ms-gallery-detail h3 { margin: 3px 0 8px; font-size: clamp(23px, 3vw, 31px); }
+.ms-gallery-detail > div:last-child > p:not(.ms-mission-level) { color: #5d648d; font-size: 14px; }
+.ms-gallery-meta {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-top: 13px;
+}
+.ms-gallery-meta span {
+  padding: 5px 10px;
+  color: #5b638f;
+  font-size: 12px;
+  font-weight: 700;
+  background: #eef3ff;
+  border-radius: 999px;
+}
+.ms-gallery-actions {
+  display: flex;
+  gap: 9px;
+  flex-wrap: wrap;
+  margin-top: 16px;
+}
+.ms-gallery-actions .m-btn { padding: 10px 15px; font-size: 14px; }
+.ms-gallery-actions .tts-btn { padding: 9px 12px; font-size: 12px; }
+.ms-gallery-card.is-done::after {
+  content: "✓";
+  position: absolute;
+  top: 5px;
+  right: 7px;
+  display: grid;
+  width: 19px;
+  height: 19px;
+  place-items: center;
+  color: #fff;
+  font-size: 11px;
+  font-weight: 900;
+  background: var(--ms-green);
+  border-radius: 50%;
+}
+
+.ms-basic-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 13px;
+}
+.ms-basic-card {
+  position: relative;
+  min-height: 154px;
+  padding: 20px;
+  overflow: hidden;
+  background: rgba(255, 255, 255, .94);
+  border: 3px solid #fff;
+  border-radius: 22px;
+  box-shadow: var(--ms-shadow-small);
+}
+.ms-basic-num {
+  color: rgba(61, 120, 232, .17);
+  font-size: 42px;
+  font-weight: 900;
+  line-height: 1;
+}
+.ms-basic-card h3 { margin: 7px 0 5px; font-size: 20px; }
+.ms-basic-card p { color: #60688f; font-size: 14px; line-height: 1.65; }
+.ms-basic-card:nth-child(2) .ms-basic-num { color: rgba(53, 185, 133, .2); }
+.ms-basic-card:nth-child(3) .ms-basic-num { color: rgba(239, 91, 88, .16); }
+.ms-basic-card:nth-child(4) .ms-basic-num { color: rgba(217, 165, 47, .24); }
+.ms-basic-tip {
+  display: flex;
+  gap: 13px;
+  align-items: flex-start;
+  margin-top: 16px;
+  padding: 17px 19px;
+  background: #fff8df;
+  border: 2px dashed rgba(217, 165, 47, .55);
+  border-radius: 18px;
+}
+.ms-basic-tip > span { font-size: 28px; }
+.ms-basic-tip b { font-size: 15px; }
+.ms-basic-tip p { margin-top: 3px; color: #74603a; font-size: 13px; line-height: 1.65; }
+.ms-challenge-head { margin: 24px 2px 12px; }
+.ms-challenge-head h2 { font-size: clamp(22px, 3vw, 30px); }
+.ms-challenge-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+}
+.ms-challenge-grid article {
+  padding: 18px;
+  background: linear-gradient(145deg, #fff, #fff8e8);
+  border: 3px solid #fff;
+  border-radius: 20px;
+  box-shadow: var(--ms-shadow-small);
+}
+.ms-challenge-grid article > span { font-size: 30px; }
+.ms-challenge-grid h3 { margin: 6px 0 4px; font-size: 18px; }
+.ms-challenge-grid p { color: #626a91; font-size: 13px; line-height: 1.6; }
+
+@media (max-width: 880px) {
+  .ms-guide-shell { grid-template-columns: 1fr; }
+  .ms-guide-side { position: static; }
+  .ms-ready-strip { grid-template-columns: 1fr; gap: 7px; }
+  .ms-gallery-detail { grid-template-columns: minmax(180px, .6fr) minmax(0, 1.4fr); }
+}
+
+@media (max-width: 640px) {
+  .ms-ready-strip { margin-bottom: 14px; }
+  .ms-ready-strip > div { padding: 9px 11px; }
+  .ms-guide-side { padding: 16px; border-radius: 21px; }
+  .ms-step-title { font-size: 23px; }
+  .ms-step-copy { font-size: 14px; }
+  .ms-step-check { font-size: 12px; }
+  .ms-step-actions .ms-tool { min-height: 46px; }
+  .ms-step-listen .tts-btn { flex: 1; justify-content: center; }
+  .ms-board-legend { gap: 7px; font-size: 10px; }
+  .ms-gallery-detail { grid-template-columns: 1fr; gap: 14px; padding: 15px; }
+  .ms-gallery-preview { width: min(100%, 310px); }
+  .ms-basic-grid { grid-template-columns: 1fr; }
+  .ms-basic-card { min-height: 0; padding: 16px; }
+  .ms-challenge-grid { grid-template-columns: 1fr; gap: 8px; }
+  .ms-fold-arrow b { font-size: 18px; }
+  .ms-fold-arrow small { display: none; }
+  .ms-joint-focus span { border-width: 3px; }
+  .ms-gallery-card.is-done::after { top: 4px; right: 5px; }
+}
+
+@media print {
+  .ms-floaties,
+  .ms-topbar,
+  .ms-hero,
+  .ms-intro,
+  .ms-ready-strip,
+  .ms-mode-tabs,
+  .ms-levels,
+  .ms-missions,
+  .ms-gallery-detail,
+  .ms-basic-grid,
+  .ms-basic-tip,
+  .ms-challenge-head,
+  .ms-challenge-grid,
+  .ms-outro,
+  .ms-footer,
+  .ms-step-dots,
+  .ms-step-actions,
+  .ms-step-listen,
+  .ms-step-tip,
+  #mode-gallery,
+  #mode-basics {
+    display: none !important;
+  }
+  body { background: #fff; }
+  .ms-wrap { width: 100%; padding: 0; }
+  .ms-mode-panel { display: block !important; }
+  .ms-guide-shell { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+  .ms-board-card,
+  .ms-guide-side { box-shadow: none; border-color: #ddd; break-inside: avoid; }
+  .ms-guide-side { position: static; }
+  .ms-mode-panel .ms-section-head { display: none; }
 }

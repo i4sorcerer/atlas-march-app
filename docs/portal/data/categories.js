@@ -440,7 +440,7 @@ window.CATEGORIES = [
         name: "益智拼搭",
         emoji: "🧩",
         topics: [
-          { id: "magic-snake", title: "百变魔尺大冒险", emoji: "🐍", desc: "我带你玩 3 种难度、9 个造型，一步一步闯关", url: "../topics/magic-snake.html", ready: true }
+          { id: "magic-snake", title: "百变魔尺折法手册", emoji: "🐍", desc: "拿着真魔尺，看图一步一步折出 9 个造型", url: "../topics/magic-snake.html", ready: true }
         ]
       }
     ]

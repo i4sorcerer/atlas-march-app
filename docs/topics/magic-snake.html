@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>🐍 百变魔尺大冒险 · Mario 探索</title>
+<title>🐍 百变魔尺折法手册 · Mario 陪你折</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=ZCOOL+KuaiLe&family=Nunito:wght@400;700;900&display=swap" rel="stylesheet">
@@ -18,8 +18,8 @@
 <header class="ms-topbar">
   <a class="ms-back" href="../portal/index.html" target="_top">← 回星球</a>
   <div class="ms-top-title">
-    <b>🐍 百变魔尺</b>
-    <small>创客手工 · DIY · 9 个造型</small>
+    <b>🐍 百变魔尺折法手册</b>
+    <small>拿起真魔尺 · 跟着 Mario 一步一步折</small>
   </div>
   <button class="tts-btn" id="readPageBtn" type="button"><span class="tts-icon">🔊</span> 读给我听</button>
 </header>
@@ -28,17 +28,17 @@
   <section class="ms-hero">
     <div class="mario-figure ms-hero-mario" role="img" aria-label="Mario 小朋友"></div>
     <div class="ms-hero-copy">
-      <p class="ms-kicker">Mario 的创客挑战</p>
-      <h1>百变魔尺<br><span>大冒险</span></h1>
-      <p class="ms-hero-sub">我要带你一节一节，折出小蛇、小狗、火箭和皇冠！</p>
-      <div class="ms-chips" aria-label="魔尺特点">
+      <p class="ms-kicker">Mario 的桌边手工课</p>
+      <h1>百变魔尺<br><span>折法手册</span></h1>
+      <p class="ms-hero-sub">拿起你的魔尺，我带你数关节、转方向，一步一步折出来。</p>
+      <div class="ms-chips" aria-label="折法手册特点">
         <span>🧩 9 个造型</span>
-        <span>🌱 3 种难度</span>
-        <span>🔊 会读玩法</span>
+        <span>📐 每一步看图</span>
+        <span>🔊 会读步骤</span>
       </div>
       <div class="ms-hero-actions">
-        <button class="m-btn" id="startBtn" type="button">🎮 开始闯关</button>
-        <button class="m-btn ghost" id="listenIntroBtn" type="button">🔊 先听玩法</button>
+        <button class="m-btn" id="startBtn" type="button">📖 选个造型</button>
+        <button class="m-btn ghost" id="listenIntroBtn" type="button">🔊 先听怎么折</button>
       </div>
     </div>
     <div class="ms-hero-snake" aria-hidden="true">
@@ -47,161 +47,182 @@
   </section>
 
   <section class="m-card mario-bubble no-tail ms-intro" id="heroSpeech">
-    <p>我是 Mario！今天带来一把会变身的魔尺。我们先在屏幕上找路，再拿真的魔尺跟着折。走错了也没关系，每一次转弯都是新发现！</p>
+    <p>我是 Mario！屏幕上的画是给你看的，真正的魔尺在你手里。先把魔尺拉直，找到魔尺的一头。每折一步，都先数关节，再轻轻转 90 度。折不动就停下来，我陪你看图。</p>
   </section>
 
-  <nav class="ms-mode-tabs" aria-label="魔尺玩法">
-    <button class="is-active" type="button" data-mode="play"><span>🎮</span>闯关挑战</button>
-    <button type="button" data-mode="gallery"><span>📖</span>折法图鉴</button>
-    <button type="button" data-mode="free"><span>🎨</span>自由创作</button>
+  <section class="ms-ready-strip" aria-label="开始前准备">
+    <div><b>1</b><span>拉直魔尺</span><small>找到魔尺的一头</small></div>
+    <div><b>2</b><span>数到关节</span><small>从起点开始数</small></div>
+    <div><b>3</b><span>一次折 90°</span><small>听到咔哒再继续</small></div>
+  </section>
+
+  <nav class="ms-mode-tabs" aria-label="魔尺手册栏目">
+    <button class="is-active" type="button" data-mode="guide"><span>📖</span>跟着折</button>
+    <button type="button" data-mode="gallery"><span>🖼️</span>造型图鉴</button>
+    <button type="button" data-mode="basics"><span>💡</span>折法小课堂</button>
   </nav>
 
-  <section class="ms-mode-panel is-active" id="mode-play">
+  <section class="ms-mode-panel is-active" id="mode-guide">
     <div class="ms-section-head">
       <div>
-        <p class="ms-eyebrow">一步一步来</p>
-        <h2>选择难度，开始挑战</h2>
+        <p class="ms-eyebrow">拿起实物，跟着做</p>
+        <h2>选择难度，开始折</h2>
       </div>
-      <button class="tts-btn mini" id="listenPlayBtn" type="button">🔊 听闯关规则</button>
+      <button class="tts-btn mini" id="listenGuideBtn" type="button">🔊 听折法说明</button>
     </div>
 
     <div class="ms-levels" id="levelTabs" aria-label="难度选择"></div>
 
-    <div class="ms-game-shell">
+    <div class="ms-guide-shell">
       <div class="ms-board-card">
         <div class="ms-mission-top">
           <div>
             <p class="ms-mission-level" id="missionLevel">🌱 小试身手</p>
             <h3 id="missionName">扭扭小蛇 🐍</h3>
           </div>
-          <div class="ms-step-pill" id="stepPill">第 0 / 8 步</div>
+          <div class="ms-step-pill" id="stepPill">准备</div>
         </div>
 
         <div class="ms-progress" aria-hidden="true"><i id="progressBar"></i></div>
 
         <div class="ms-board-wrap">
-          <div class="ms-board" id="gameBoard" role="img" aria-label="魔尺闯关棋盘，点亮的下一格也可以点"></div>
-          <div class="ms-board-badge" id="boardBadge">从我的 M 标记开始</div>
+          <div class="ms-board" id="manualBoard" role="img" aria-label="魔尺折法示意图"></div>
+          <div class="ms-board-badge" id="boardBadge">亮色是已经折到的位置</div>
         </div>
 
-        <div class="ms-instruction" id="gameInstruction" aria-live="polite">
-          点亮的下一格，或者下面的方向键，都能让魔尺出发！
+        <div class="ms-board-legend">
+          <span><i class="legend-live"></i>已经折到这里</span>
+          <span><i class="legend-ghost"></i>后面的路线</span>
+          <span><i class="legend-focus"></i>现在折这个关节</span>
+        </div>
+
+        <div class="ms-instruction" id="manualInstruction" aria-live="polite">
+          先把魔尺拉直，找到魔尺的一头。
         </div>
       </div>
 
-      <aside class="ms-control-card">
-        <div class="ms-control-head">
-          <span>🧭</span>
-          <div>
-            <b>下一节往哪走？</b>
-            <small>点格子、按箭头都可以</small>
-          </div>
+      <aside class="ms-guide-side">
+        <div class="ms-step-top">
+          <span id="stepKind">准备</span>
+          <span id="stepCounter">第 1 步</span>
         </div>
+        <h3 class="ms-step-title" id="stepTitle">把魔尺拉直</h3>
+        <p class="ms-step-copy" id="stepInstruction">把魔尺放在桌上，先找到魔尺的一头。</p>
+        <div class="ms-step-check" id="stepCheck">摸一摸每一节，确认魔尺没有打结。</div>
 
-        <div class="ms-arrow-pad" id="gameArrows">
-          <button type="button" data-dir="U" class="up" aria-label="向上"><span>⬆️</span><small>上</small></button>
-          <button type="button" data-dir="L" class="left" aria-label="向左"><span>⬅️</span><small>左</small></button>
-          <div class="pad-center" aria-hidden="true">🧩</div>
-          <button type="button" data-dir="R" class="right" aria-label="向右"><span>➡️</span><small>右</small></button>
-          <button type="button" data-dir="D" class="down" aria-label="向下"><span>⬇️</span><small>下</small></button>
+        <div class="ms-step-dots" id="stepDots" aria-label="折法步骤"></div>
+
+        <div class="ms-step-actions">
+          <button class="ms-tool" id="prevStepBtn" type="button">← 上一步</button>
+          <button class="ms-tool hint" id="nextStepBtn" type="button">下一步 →</button>
         </div>
-
-        <div class="ms-tool-row">
-          <button class="ms-tool hint" id="hintBtn" type="button">💡 提示</button>
-          <button class="ms-tool" id="restartBtn" type="button">🔄 重来</button>
+        <div class="ms-step-listen">
+          <button class="tts-btn" id="listenStepBtn" type="button">🔊 读这一步</button>
+          <button class="tts-btn" id="printBtn" type="button">🖨️ 打印折法</button>
         </div>
-
-        <div class="ms-hint-note" id="hintNote">小提示：发光格子和闪光箭头指的是同一个方向。</div>
+        <p class="ms-step-tip" id="stepTip">小提示：只折一个关节，不要一下子把整把魔尺掰弯。</p>
       </aside>
     </div>
 
-    <div class="ms-missions" id="missionList" aria-label="造型关卡"></div>
-
-    <div class="ms-result" id="resultCard" aria-live="polite">
-      <div class="ms-result-stars" id="resultStars">⭐⭐⭐</div>
-      <h3 id="resultTitle">闯关成功！</h3>
-      <p id="resultText"></p>
+    <div class="ms-result" id="manualResult" aria-live="polite">
+      <div class="ms-result-symbol">🏆</div>
+      <h3>这个造型完成啦！</h3>
+      <p id="manualResultText">把作品放在桌上，看看它的头、尾巴和转角，和屏幕上的成品图一样吗？</p>
       <div class="ms-result-actions">
-        <button class="m-btn green" id="nextMissionBtn" type="button">下一关 →</button>
-        <button class="m-btn ghost" id="replayBtn" type="button">🔄 再折一次</button>
+        <button class="m-btn green" id="nextShapeBtn" type="button">折下一个造型 →</button>
+        <button class="m-btn ghost" id="againShapeBtn" type="button">↺ 再看一遍</button>
       </div>
     </div>
+
+    <div class="ms-missions" id="missionList" aria-label="造型选择"></div>
   </section>
 
   <section class="ms-mode-panel" id="mode-gallery">
     <div class="ms-section-head">
       <div>
-        <p class="ms-eyebrow">看一看，折一折</p>
-        <h2>九种造型折法图鉴</h2>
+        <p class="ms-eyebrow">先看成品，再动手</p>
+        <h2>九种魔尺造型图鉴</h2>
       </div>
-      <button class="tts-btn mini" id="listenGalleryBtn" type="button">🔊 听图鉴玩法</button>
+      <button class="tts-btn mini" id="listenGalleryBtn" type="button">🔊 听图鉴</button>
     </div>
 
     <div class="ms-gallery-grid" id="galleryGrid"></div>
 
-    <div class="ms-recipe-detail" id="recipeDetail">
-      <div class="ms-recipe-preview" id="recipePreview"></div>
-      <div class="ms-recipe-copy">
-        <p class="ms-mission-level" id="recipeLevel">🌱 小试身手</p>
-        <h3 id="recipeTitle">点一张造型卡，看折法</h3>
-        <p id="recipeDesc">每个小格子代表魔尺的一节。虚线是形状，亮起来的是折法顺序。</p>
-        <div class="ms-route" id="recipeRoute" aria-label="折法方向"></div>
-        <div class="ms-recipe-actions">
-          <button class="m-btn" id="playRecipeBtn" type="button" disabled>▶ 一步一步折给我看</button>
-          <button class="tts-btn" id="readRecipeBtn" type="button" disabled>🔊 听这个造型</button>
+    <div class="ms-gallery-detail" id="galleryDetail">
+      <div class="ms-gallery-preview" id="galleryPreview"></div>
+      <div>
+        <p class="ms-mission-level" id="galleryLevel">🌱 小试身手</p>
+        <h3 id="galleryTitle">点一个造型看看</h3>
+        <p id="galleryDesc">每个小方块代表魔尺的一节。亮色路线就是成品轮廓。</p>
+        <div class="ms-gallery-meta" id="galleryMeta"></div>
+        <div class="ms-gallery-actions">
+          <button class="m-btn" id="openGuideBtn" type="button" disabled>📖 打开实物折法</button>
+          <button class="tts-btn" id="readGalleryBtn" type="button" disabled>🔊 读造型介绍</button>
         </div>
       </div>
     </div>
   </section>
 
-  <section class="ms-mode-panel" id="mode-free">
+  <section class="ms-mode-panel" id="mode-basics">
     <div class="ms-section-head">
       <div>
-        <p class="ms-eyebrow">想折什么都可以</p>
-        <h2>自由创作小工坊</h2>
+        <p class="ms-eyebrow">先学会拿魔尺</p>
+        <h2>折法小课堂</h2>
       </div>
-      <button class="tts-btn mini" id="listenFreeBtn" type="button">🔊 听自由玩法</button>
+      <button class="tts-btn mini" id="listenBasicsBtn" type="button">🔊 听小课堂</button>
     </div>
 
-    <div class="ms-free-shell">
-      <div class="ms-board-card">
-        <div class="ms-mission-top">
-          <div>
-            <p class="ms-mission-level">🎨 Mario 的自由工坊</p>
-            <h3>我的魔尺造型</h3>
-          </div>
-          <div class="ms-step-pill" id="freeStepPill">已折 1 节</div>
-        </div>
-        <div class="ms-board-wrap">
-          <div class="ms-board ms-board-free" id="freeBoard" role="img" aria-label="自由创作棋盘"></div>
-        </div>
-        <div class="ms-instruction" id="freeInstruction">
-          点方向键，或者点棋盘上闪光的加号。最多铺 24 节，看看你能创造什么！
-        </div>
-      </div>
+    <div class="ms-basic-grid">
+      <article class="ms-basic-card">
+        <div class="ms-basic-num">01</div>
+        <h3>先拉直，再找起点</h3>
+        <p>把魔尺平放在桌上，从红色的一头开始数。没有红头，就选任意一头当起点，不要从中间随便抓。</p>
+      </article>
+      <article class="ms-basic-card">
+        <div class="ms-basic-num">02</div>
+        <h3>一次只折一个关节</h3>
+        <p>捏住关节的两边，轻轻转 90 度。听到“咔哒”一声，再找下一个关节。</p>
+      </article>
+      <article class="ms-basic-card">
+        <div class="ms-basic-num">03</div>
+        <h3>转角要和图一样</h3>
+        <p>图中的亮色是已经折好的部分。用眼睛比一比，不要用力硬掰。</p>
+      </article>
+      <article class="ms-basic-card">
+        <div class="ms-basic-num">04</div>
+        <h3>折不动就退一步</h3>
+        <p>发现方向反了，退回上一个关节重新折。慢慢来，折错也是练习。</p>
+      </article>
+    </div>
 
-      <aside class="ms-control-card">
-        <div class="ms-control-head">
-          <span>✨</span>
-          <div>
-            <b>随便折一折</b>
-            <small>不用找答案</small>
-          </div>
-        </div>
-        <div class="ms-arrow-pad" id="freeArrows">
-          <button type="button" data-dir="U" class="up" aria-label="向上"><span>⬆️</span><small>上</small></button>
-          <button type="button" data-dir="L" class="left" aria-label="向左"><span>⬅️</span><small>左</small></button>
-          <div class="pad-center" aria-hidden="true">🎨</div>
-          <button type="button" data-dir="R" class="right" aria-label="向右"><span>➡️</span><small>右</small></button>
-          <button type="button" data-dir="D" class="down" aria-label="向下"><span>⬇️</span><small>下</small></button>
-        </div>
-        <div class="ms-tool-row">
-          <button class="ms-tool" id="freeUndoBtn" type="button">↩ 退回一节</button>
-          <button class="ms-tool" id="freeResetBtn" type="button">🧹 重新开始</button>
-        </div>
-        <button class="m-btn green ms-free-finish" id="freeFinishBtn" type="button">🎉 我的作品完成啦</button>
-        <div class="ms-hint-note">试试看：先折一个圈，再给它加一条长尾巴。</div>
-      </aside>
+    <div class="ms-basic-tip">
+      <span>🧑‍🏫</span>
+      <div>
+        <b>给爸爸妈妈的小提示</b>
+        <p>页面是俯视折法示意，不是 3D 动画；实际折的时候可以轻轻抬起魔尺。不同品牌的魔尺节数可能不同，如果手里的魔尺更长，先完成图中的主体，再把多余的节顺着尾部收好。每次只完成一个小步骤，比一次折完更容易成功。</p>
+      </div>
+    </div>
+
+    <div class="ms-challenge-head">
+      <p class="ms-eyebrow">折完还能这样玩</p>
+      <h2>不用屏幕的 3 个小挑战</h2>
+    </div>
+    <div class="ms-challenge-grid">
+      <article>
+        <span>🙈</span>
+        <h3>闭眼摸一摸</h3>
+        <p>让爸爸妈妈先折一个简单造型，孩子闭上眼睛摸一摸，猜猜它像什么。</p>
+      </article>
+      <article>
+        <span>🎤</span>
+        <h3>给它编个故事</h3>
+        <p>小狗要去哪里？火箭里坐着谁？让孩子用自己的作品讲一句话故事。</p>
+      </article>
+      <article>
+        <span>⏱️</span>
+        <h3>找一个关节</h3>
+        <p>爸爸妈妈说“第 5 节”，孩子快速摸到第 5 个关节。数得准，比折得快更重要。</p>
+      </article>
     </div>
   </section>
 
@@ -209,7 +230,7 @@
     <div class="mario-figure" aria-hidden="true"></div>
     <div>
       <h2>折完记得收好魔尺哦！</h2>
-      <p>我折完都会把魔尺收好。真实魔尺每折一下通常转 90 度，慢慢折、轻轻转，不夹到小手。下次我再带你挑战更长的造型！</p>
+      <p>我会把魔尺放回盒子里。真实魔尺每折一下通常转 90 度，慢慢折、轻轻转，不夹到小手。下次我再带你挑战更长的造型！</p>
     </div>
   </section>
 
