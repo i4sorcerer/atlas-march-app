@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>马里奥 3D 直升机 · 好奇星球</title>
+  <meta name="description" content="驾驶 3D 直升机穿越中国地标，收集文物并学习飞行知识。" />
+  <style>
+    :root { color-scheme: dark; --ink:#f7fbff; --muted:#b7c9df; --panel:rgba(12,25,48,.82); --line:rgba(188,220,255,.2); --accent:#ffd166; --good:#79e2ad; --danger:#ff8b7b; }
+    * { box-sizing:border-box; }
+    html, body { margin:0; min-height:100%; overflow:hidden; background:#071426; font-family:system-ui,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif; }
+    body { color:var(--ink); }
+    #app { position:fixed; inset:0; }
+    canvas { display:block; width:100%; height:100%; touch-action:none; }
+    .hud { position:fixed; inset:0; pointer-events:none; padding:16px; display:flex; flex-direction:column; justify-content:space-between; }
+    .topbar { display:flex; align-items:flex-start; justify-content:space-between; gap:12px; }
+    .brand, .stats, .hint, .modal { border:1px solid var(--line); background:var(--panel); backdrop-filter:blur(14px); box-shadow:0 14px 40px rgba(0,0,0,.22); }
+    .brand { padding:12px 15px; border-radius:17px; }
+    .brand strong { display:block; font-size:18px; letter-spacing:.04em; }
+    .brand span { color:var(--muted); font-size:12px; }
+    .stats { display:grid; grid-template-columns:repeat(3,minmax(74px,1fr)); gap:1px; padding:7px; border-radius:16px; min-width:250px; }
+    .stat { padding:4px 9px; text-align:center; }
+    .stat + .stat { border-left:1px solid var(--line); }
+    .stat b { display:block; color:var(--accent); font-size:20px; }
+    .stat small { color:var(--muted); font-size:11px; }
+    .bottom { display:flex; align-items:flex-end; justify-content:space-between; gap:12px; }
+    .hint { padding:10px 13px; border-radius:14px; color:var(--muted); font-size:13px; max-width:340px; }
+    .hint b { color:var(--ink); }
+    .controls { pointer-events:auto; display:flex; gap:9px; }
+    button { border:0; cursor:pointer; border-radius:999px; padding:11px 16px; color:#13233e; background:#fff; font:700 14px system-ui,sans-serif; box-shadow:0 4px 0 rgba(0,0,0,.22); }
+    button.primary { background:var(--accent); }
+    button:active { transform:translateY(2px); box-shadow:0 2px 0 rgba(0,0,0,.22); }
+    .modal-wrap { position:fixed; inset:0; display:grid; place-items:center; padding:18px; background:rgba(3,10,22,.42); }
+    .modal { pointer-events:auto; width:min(560px,100%); padding:26px; border-radius:24px; text-align:center; }
+    .modal h1 { margin:0 0 8px; font-size:clamp(26px,6vw,44px); }
+    .modal p { margin:8px auto; color:var(--muted); line-height:1.65; max-width:470px; }
+    .modal .features { display:grid; grid-template-columns:repeat(3,1fr); gap:8px; margin:18px 0; }
+    .feature { border:1px solid var(--line); border-radius:14px; padding:11px 6px; color:var(--muted); font-size:12px; }
+    .feature strong { display:block; color:var(--ink); font-size:20px; margin-bottom:3px; }
+    .hidden { display:none; }
+    @media (max-width:620px) { .hud { padding:10px; } .topbar { flex-direction:column; } .stats { min-width:0; width:100%; } .brand { align-self:flex-start; } .bottom { align-items:stretch; flex-direction:column; } .controls { justify-content:flex-end; } .hint { max-width:none; } }
+  </style>
+  <script type="importmap">
+    { "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js", "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/" } }
+  </script>
+</head>
+<body>
+  <div id="app"></div>
+  <div class="hud">
+    <div class="topbar">
+      <div class="brand"><strong>🚁 马里奥 3D 直升机</strong><span>穿越地标 · 收集文物 · 学会飞行</span></div>
+      <div class="stats">
+        <div class="stat"><b id="score">0</b><small>飞行米数</small></div>
+        <div class="stat"><b id="relics">0</b><small>收集文物</small></div>
+        <div class="stat"><b id="landmark">长城</b><small>当前地标</small></div>
+      </div>
+    </div>
+    <div class="bottom">
+      <div class="hint">电脑：按住 <b>空格 / ↑</b> 上升，松开下降。手机：按住屏幕左侧飞行。</div>
+      <div class="controls"><button id="pauseBtn">暂停</button><button id="backBtn">返回设置</button></div>
+    </div>
+  </div>
+  <div id="startModal" class="modal-wrap">
+    <section class="modal">
+      <div style="font-size:54px">🚁</div>
+      <h1>3D 直升机起飞</h1>
+      <p>驾驶马里奥的直升机，飞过长城、故宫、桂林山水和上海天际线。躲开障碍物，收集闪闪发光的文物吧！</p>
+      <div class="features"><div class="feature"><strong>8</strong>中国地标</div><div class="feature"><strong>3D</strong>立体场景</div><div class="feature"><strong>∞</strong>循环探索</div></div>
+      <button id="startBtn" class="primary">开始 3D 飞行</button>
+    </section>
+  </div>
+  <div id="overModal" class="modal-wrap hidden">
+    <section class="modal">
+      <div style="font-size:54px">🛠️</div>
+      <h1>这次飞行结束啦</h1>
+      <p id="resultText"></p>
+      <button id="retryBtn" class="primary">再次起飞</button>
+    </section>
+  </div>
+  <script type="module">
+    import * as THREE from 'three';
+    import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+
+    const app = document.querySelector('#app');
+    const scoreEl = document.querySelector('#score');
+    const relicsEl = document.querySelector('#relics');
+    const landmarkEl = document.querySelector('#landmark');
+    const startModal = document.querySelector('#startModal');
+    const overModal = document.querySelector('#overModal');
+    const resultText = document.querySelector('#resultText');
+    const landmarks = [
+      ['长城','🧱',0x738c61], ['故宫','🏯',0xb65f48], ['兵马俑','🗿',0x9b8464], ['桂林山水','⛰️',0x4e9868],
+      ['布达拉宫','🏔️',0x8d7961], ['竹林','🐼',0x3d824b], ['悬空寺','🛕',0x76563e], ['上海天际线','🌆',0x3e6eb5]
+    ];
+    const scene = new THREE.Scene();
+    scene.fog = new THREE.Fog(0x9ec9e9, 32, 105);
+    const camera = new THREE.PerspectiveCamera(52, innerWidth / innerHeight, .1, 180);
+    camera.position.set(-13, 5.5, 13);
+    const renderer = new THREE.WebGLRenderer({ antialias:true, powerPreference:'high-performance' });
+    renderer.setPixelRatio(Math.min(devicePixelRatio, 1.7)); renderer.setSize(innerWidth, innerHeight); renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap; app.appendChild(renderer.domElement);
+    const controls = new OrbitControls(camera, renderer.domElement); controls.enabled = false;
+    const hemi = new THREE.HemisphereLight(0xd9f4ff, 0x456047, 2.4); scene.add(hemi);
+    const sun = new THREE.DirectionalLight(0xffe7bd, 3.2); sun.position.set(-18, 26, 10); sun.castShadow = true; scene.add(sun);
+    const world = new THREE.Group(); scene.add(world);
+    const ground = new THREE.Mesh(new THREE.PlaneGeometry(240, 100), new THREE.MeshStandardMaterial({ color:0x487d58, roughness:1 })); ground.rotation.x=-Math.PI/2; ground.position.y=-4.1; ground.receiveShadow=true; world.add(ground);
+    const river = new THREE.Mesh(new THREE.PlaneGeometry(240, 11), new THREE.MeshStandardMaterial({ color:0x5cb7d1, roughness:.25, metalness:.05 })); river.rotation.x=-Math.PI/2; river.position.set(0,-4.03,-10); world.add(river);
+
+    function box(w,h,d,color,x,y,z,group=world){ const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),new THREE.MeshStandardMaterial({color,roughness:.82})); m.position.set(x,y,z); m.castShadow=true; m.receiveShadow=true; group.add(m); return m; }
+    function tree(x,z,s=1){ const g=new THREE.Group(); g.position.set(x,-3.9,z); g.scale.setScalar(s); const trunk=box(.45,2,.45,0x765237,0,1,0,g); const crown=new THREE.Mesh(new THREE.IcosahedronGeometry(1.8,1),new THREE.MeshStandardMaterial({color:0x2e7547,roughness:1})); crown.position.y=2.4; crown.castShadow=true; g.add(crown); world.add(g); }
+    for(let x=-110;x<125;x+=8){ tree(x,-8-(x%3),.8+Math.abs(Math.sin(x))*0.4); if(x%16===0) tree(x+3,3,.65); }
+    function createHelicopter(){ const g=new THREE.Group(); g.position.set(-4,1,0); g.rotation.order='YXZ';
+      const body=new THREE.Mesh(new THREE.SphereGeometry(1.05,20,12),new THREE.MeshStandardMaterial({color:0xd94b3f,roughness:.55})); body.scale.set(1.55,.72,1); body.castShadow=true; g.add(body);
+      const glass=new THREE.Mesh(new THREE.SphereGeometry(.63,16,10),new THREE.MeshStandardMaterial({color:0x88c9e3,transparent:true,opacity:.78,metalness:.1,roughness:.2})); glass.scale.set(1.15,.7,.95); glass.position.set(.65,.2,0); g.add(glass);
+      const tail=box(2.4,.25,.3,0x9e302a,-1.8,.12,0,g); tail.rotation.z=.08; const fin=box(.25,1.05,.18,0xc13b31,-2.75,.62,0,g); fin.rotation.z=-.18;
+      const mast=box(.12,1.2,.12,0x354256,0,1.3,0,g); const rotor=new THREE.Group(); rotor.name='rotor'; rotor.position.y=1.9; rotor.add(box(5.1,.08,.16,0xdfeaf2,0,0,0,rotor)); rotor.add(box(.16,.08,5.1,0xdfeaf2,0,0,0,rotor)); g.add(rotor);
+      for(const z of [-.7,.7]) { const skid=box(2.2,.1,.1,0xb9c5d1,-.1,-.95,z,g); skid.rotation.y=.06; box(.1,.55,.1,0xb9c5d1,.25,-.65,z,g); box(.1,.55,.1,0xb9c5d1,-.55,-.65,z,g); }
+      g.userData.rotor=rotor; world.add(g); return g;
+    }
+    const heli=createHelicopter();
+    const obstacles=[]; const pickups=[]; const particles=[]; let distance=0, relics=0, speed=8, vy=0, held=false, playing=false, paused=false, last=performance.now(), nextSpawn=12;
+    function makeLandmark(index,x){ const g=new THREE.Group(); g.position.x=x; const [name,,color]=landmarks[index%landmarks.length];
+      if(index%4===0){ for(let i=0;i<7;i++) box(2.3,1.3,1.3,color,i*2.1-6, -2.8+i*.35, -2.8,g); }
+      else if(index%4===1){ box(8,3,5,color,0,-2.55,-3,g); for(let i=-3;i<=3;i++) box(.35,1.9,.5,0xf6d36b,i*1.1,-.8,-5.55,g); }
+      else if(index%4===2){ for(let i=0;i<5;i++){ const p=new THREE.Mesh(new THREE.ConeGeometry(2.8,7,5),new THREE.MeshStandardMaterial({color:color-0x101010})); p.position.set(i*4-8,-.6,-4); p.castShadow=true; g.add(p); } }
+      else { for(let i=0;i<5;i++) box(2+i%2,4+i%3,1.4,0x5f95d1,i*3.2-7,-1.9,-4,g); }
+      world.add(g); return g;
+    }
+    for(let i=0;i<8;i++) makeLandmark(i, i*42+18);
+    function spawnObstacle(){ const o=new THREE.Mesh(new THREE.DodecahedronGeometry(1.15,0),new THREE.MeshStandardMaterial({color:0x6d7180,roughness:.9})); o.position.set(48, -1.5+Math.random()*8, (Math.random()-.5)*8); o.scale.set(1.1+Math.random(),1.2+Math.random()*1.8,1.1); o.castShadow=true; world.add(o); obstacles.push(o); }
+    function spawnPickup(){ const p=new THREE.Mesh(new THREE.OctahedronGeometry(.62),new THREE.MeshStandardMaterial({color:0xffd166,emissive:0x6e3c00,emissiveIntensity:.55,metalness:.55,roughness:.2})); p.position.set(50, -1+Math.random()*7, (Math.random()-.5)*7); p.castShadow=true; world.add(p); pickups.push(p); }
+    function burst(pos){ for(let i=0;i<16;i++){ const p=new THREE.Mesh(new THREE.SphereGeometry(.08,6,6),new THREE.MeshBasicMaterial({color:0xffd166})); p.position.copy(pos); p.userData.v=new THREE.Vector3((Math.random()-.5)*4,Math.random()*4,(Math.random()-.5)*4); p.userData.life=1; world.add(p); particles.push(p); } }
+    function reset(){ distance=0; relics=0; vy=0; nextSpawn=12; heli.position.set(-4,1,0); obstacles.splice(0).forEach(x=>world.remove(x)); pickups.splice(0).forEach(x=>world.remove(x)); particles.splice(0).forEach(x=>world.remove(x)); scoreEl.textContent='0'; relicsEl.textContent='0'; landmarkEl.textContent=landmarks[0][0]; }
+    function start(){ reset(); startModal.classList.add('hidden'); overModal.classList.add('hidden'); playing=true; paused=false; last=performance.now(); }
+    function end(){ playing=false; resultText.textContent=`你飞了 ${Math.floor(distance)} 米，收集了 ${relics} 件文物。下次试着飞得更远吧！`; overModal.classList.remove('hidden'); if(window.parent!==window) window.parent.postMessage({type:'quiz-result',topicId:'mario-helicopter-3d',title:'马里奥 3D 直升机',emoji:'🚁',score:Math.floor(distance),total:100},'*'); }
+    function update(dt){ if(!playing||paused)return; const lift=held?-13:8; vy += lift*dt; vy*=Math.pow(.12,dt); vy=THREE.MathUtils.clamp(vy,-5,5); heli.position.y+=vy*dt; heli.rotation.z+=(held?-.08:.07)-heli.rotation.z; heli.userData.rotor.rotation.y+=dt*34; distance+=speed*dt; scoreEl.textContent=Math.floor(distance); const idx=Math.floor(distance/42)%landmarks.length; landmarkEl.textContent=landmarks[idx][0];
+      world.position.x=-distance; nextSpawn-=dt; if(nextSpawn<=0){ spawnObstacle(); if(Math.random()<.85)spawnPickup(); nextSpawn=2.2+Math.random()*2; }
+      for(const o of obstacles){ if(o.position.distanceTo(heli.position.clone().add(new THREE.Vector3(distance,0,0)))<1.65){ end(); return; } }
+      for(let i=obstacles.length-1;i>=0;i--){ if(obstacles[i].position.x+world.position.x<-18){world.remove(obstacles[i]);obstacles.splice(i,1);} }
+      for(let i=pickups.length-1;i>=0;i--){ const p=pickups[i]; p.rotation.x+=dt*3;p.rotation.y+=dt*4; const localHeli=heli.position.clone().sub(world.position); if(p.position.distanceTo(localHeli)<1.5){ burst(p.position); world.remove(p);pickups.splice(i,1);relics++;relicsEl.textContent=relics; } else if(p.position.x+world.position.x<-18){world.remove(p);pickups.splice(i,1);} }
+      for(let i=particles.length-1;i>=0;i--){const p=particles[i];p.position.addScaledVector(p.userData.v,dt);p.userData.v.y-=7*dt;p.userData.life-=dt;if(p.userData.life<=0){world.remove(p);particles.splice(i,1);} }
+      if(heli.position.y>8||heli.position.y<-3.1){ end(); return; }
+    }
+    function render(){ const target=heli.position.clone(); target.x-=5; target.y+=3; target.z+=11; camera.position.lerp(target,.07); camera.lookAt(heli.position.x+3,heli.position.y,0); renderer.render(scene,camera); }
+    function loop(t){ const dt=Math.min((t-last)/1000,.05); last=t; update(dt); render(); requestAnimationFrame(loop); } requestAnimationFrame(loop);
+    function setHeld(v){ held=v; }
+    renderer.domElement.addEventListener('pointerdown',e=>{ if(e.clientX<innerWidth*.68)setHeld(true); }); window.addEventListener('pointerup',()=>setHeld(false));
+    window.addEventListener('keydown',e=>{if(e.code==='Space'||e.code==='ArrowUp'){e.preventDefault();setHeld(true);} if(e.code==='Escape'&&playing){paused=!paused;document.querySelector('#pauseBtn').textContent=paused?'继续':'暂停';}}); window.addEventListener('keyup',e=>{if(e.code==='Space'||e.code==='ArrowUp')setHeld(false);});
+    document.querySelector('#startBtn').onclick=start; document.querySelector('#retryBtn').onclick=start; document.querySelector('#pauseBtn').onclick=()=>{if(playing){paused=!paused;document.querySelector('#pauseBtn').textContent=paused?'继续':'暂停';}}; document.querySelector('#backBtn').onclick=()=>{location.href='../portal/index.html';};
+    addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);});
+  </script>
+</body>
+</html>
