@@ -166,7 +166,7 @@
     scene.fog = new THREE.Fog(0x0a1628, 40, 130);
 
     const camera = new THREE.PerspectiveCamera(45, 1, 0.1, 300);
-    camera.position.set(11, 9, 19);
+    camera.position.set(14, 10, 30);
 
     const renderer = new THREE.WebGLRenderer({ antialias: true });
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.8));
@@ -177,9 +177,9 @@
     const controls = new OrbitControls(camera, renderer.domElement);
     controls.enableDamping = true;
     controls.dampingFactor = 0.08;
-    controls.target.set(0, 8, 0);
-    controls.minDistance = 8;
-    controls.maxDistance = 40;
+    controls.target.set(0, 5, 0);
+    controls.minDistance = 10;
+    controls.maxDistance = 52;
     controls.maxPolarAngle = Math.PI * 0.495;
 
     const hemi = new THREE.HemisphereLight(0xaedcff, 0x183c32, 2.1);
@@ -271,26 +271,26 @@
       const second = new THREE.Group();
       second.position.y = 9.4;
       rocket.add(second);
-      addCylinder(second, 1.75, 1.75, 6.4, 0x273252, 0);
+      addCylinder(second, 1.75, 1.75, 6.4, 0xe7eef8, 0);
       addCylinder(second, 1.18, 1.18, 0.2, 0xffd166, -3.15);
       addCylinder(second, 0.72, 0.84, 0.35, 0x20283e, -3.4);
       parts.second = second;
 
       // 级间段
       const interstage = new THREE.Group();
-      interstage.position.y = 5.9;
+      interstage.position.y = 5.15;
       rocket.add(interstage);
-      addCylinder(interstage, 1.9, 1.9, 0.75, 0x111a31, 0);
-      addCylinder(interstage, 1.72, 1.72, 0.14, 0x57bdd4, 0.2);
+      addCylinder(interstage, 1.9, 1.9, 2.4, 0x38445e, 0);
+      addCylinder(interstage, 1.72, 1.72, 0.14, 0x57bdd4, 1.1);
       parts.interstage = interstage;
 
       // 一级
       const first = new THREE.Group();
       first.position.y = -1.6;
       rocket.add(first);
-      addCylinder(first, 1.86, 1.86, 9.9, 0x202b51, 0);
-      addCylinder(first, 1.9, 1.9, 0.16, 0x8994a8, 4.8);
-      addCylinder(first, 1.72, 1.72, 0.2, 0x3d4a6b, -4.95);
+      addCylinder(first, 1.86, 1.86, 9.9, 0xe7eef8, 0);
+      addCylinder(first, 1.9, 1.9, 0.16, 0x2b3548, 4.8);
+      addCylinder(first, 1.72, 1.72, 0.2, 0x111a2c, -4.95);
       for (let i = 0; i < 4; i++) {
         const angle = (i * Math.PI) / 2;
         const fin = addBox(first, 0.16, 2.4, 1.4, 0x667083,
@@ -367,6 +367,7 @@
     // ---------- 状态 ----------
     let explode = 0;
     let mode = 'idle';
+    let phase = '观察';
     let phaseTime = 0;
     let lastTime = performance.now();
     let velocity = 0;
@@ -421,11 +422,18 @@
       velocityEl.textContent = Math.max(0, Math.round(velocity));
       phaseEl.textContent = mode === 'idle' ? '观察' : phase;
       engineEl.textContent = mode === 'ascent' || mode === 'descent' ? '点火' : '关闭';
+      if (mode === 'countdown') statusEl.textContent = `倒计时 · ${phase}`;
+      else if (mode === 'ascent') statusEl.textContent = `发射 · ${phase}`;
+      else if (mode === 'descent') statusEl.textContent = `回收 · ${phase}`;
     }
 
     function resetLaunch() {
       mode = 'idle';
+      phase = '观察';
       phaseTime = 0;
+      explode = 0;
+      explodeRange.value = 0;
+      applyExplode();
       rocket.position.set(0, 3, 0);
       rocket.rotation.set(0, 0, 0);
       velocity = 0;
@@ -438,6 +446,8 @@
       parts.second.visible = true;
       parts.interstage.visible = true;
       statusEl.textContent = '待机 · 观察模式';
+      controls.target.set(0, 5, 0);
+      camera.position.set(14, 10, 30);
       document.querySelector('#launchBtn').disabled = false;
       document.querySelector('#resetBtn').disabled = true;
       setReadout();
@@ -519,6 +529,7 @@
         if (phaseTime > 3.5 && phaseTime < 3.5 + dt) {
           explode = 70;
           explodeRange.value = 70;
+          applyExplode();
           phase = '一级分离';
           toast('一级关机并分离，二级继续加速');
         }
@@ -562,6 +573,15 @@
           }
         }
       }
+      // 发射过程中镜头跟随火箭升降，保证始终能看到火箭
+      const followY = rocket.position.y + 4;
+      const k = Math.min(1, dt * 3);
+      controls.target.x += (0 - controls.target.x) * k;
+      controls.target.y += (followY - controls.target.y) * k;
+      controls.target.z += (0 - controls.target.z) * k;
+      camera.position.x += (14 - camera.position.x) * k;
+      camera.position.y += (followY + 9 - camera.position.y) * k;
+      camera.position.z += (34 - camera.position.z) * k;
       setReadout();
     }
 
