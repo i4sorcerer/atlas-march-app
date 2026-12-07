@@ -1,92 +1,593 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="zh-CN">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>猎鹰 9 号 3D 发射实验室</title>
-  <meta name="description" content="用 3D 场景认识猎鹰 9 号，手动拆解火箭并观看分级发射与一级回收模拟。" />
+  <title>猎鹰 9 号 · 3D 拆解与发射实验室</title>
+  <meta name="description" content="用 Three.js 观察猎鹰 9 号：手动拆解各级部件，观看分级点火、一级分离与回收着陆。" />
   <style>
-    :root { color-scheme: dark; --bg:#050b18; --panel:rgba(10,22,42,.86); --line:rgba(172,211,255,.2); --text:#f4f8ff; --muted:#a9bad3; --gold:#ffd166; --cyan:#73ddff; --green:#72e0a8; --red:#ff7f79; }
-    *{box-sizing:border-box} html,body{margin:0;min-height:100%;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif} body{overflow-x:hidden}
-    #scene{position:fixed;inset:0;z-index:0;pointer-events:none} canvas{display:block;position:absolute;inset:0;width:100%;height:100%}
-    .shell{position:relative;z-index:1;width:min(1180px,100%);margin:auto;padding:20px 16px 48px;pointer-events:none}.top,.panel,.controlbar,.legend{pointer-events:auto;background:var(--panel);border:1px solid var(--line);backdrop-filter:blur(16px);box-shadow:0 16px 50px rgba(0,0,0,.25)}
-    .top{display:flex;align-items:center;justify-content:space-between;gap:18px;border-radius:20px;padding:15px 18px}.brand h1{font-size:clamp(20px,4vw,34px);margin:0;color:var(--gold)}.brand p{margin:4px 0 0;color:var(--muted);font-size:13px}.back{color:var(--muted);text-decoration:none;border:1px solid var(--line);padding:9px 13px;border-radius:999px;white-space:nowrap}.back:hover{color:var(--text);border-color:var(--gold)}
-    .layout{display:grid;grid-template-columns:minmax(0,1fr) 310px;gap:14px;margin-top:14px}.panel{border-radius:20px;padding:18px}.stage-panel{min-height:610px;display:flex;flex-direction:column}.stage-head{display:flex;justify-content:space-between;align-items:center;gap:12px}.stage-head h2{margin:0;font-size:20px}.status{font-size:12px;color:var(--green);border:1px solid rgba(114,224,168,.3);padding:6px 10px;border-radius:999px}.stage-help{color:var(--muted);font-size:13px;margin:9px 0 13px}.viewport{position:relative;flex:1;min-height:490px;border-radius:15px;overflow:hidden;border:1px solid var(--line);background:linear-gradient(#09182b,#112b39 70%,#193b33)}
-    .sidebar{display:flex;flex-direction:column;gap:14px}.panel h3{margin:0 0 12px;font-size:17px}.parts{display:grid;gap:8px}.part-btn,.action{width:100%;text-align:left;border:1px solid var(--line);background:rgba(255,255,255,.05);color:var(--text);border-radius:12px;padding:10px 11px;cursor:pointer;font:inherit}.part-btn:hover,.part-btn.active{border-color:var(--gold);background:rgba(255,209,102,.12)}.part-btn span{display:block;color:var(--muted);font-size:11px;margin-top:2px}.actions{display:grid;gap:9px}.action{text-align:center}.action.primary{color:#14213b;background:var(--gold);border-color:var(--gold);font-weight:800}.action.green{color:#102c25;background:var(--green);border-color:var(--green);font-weight:800}.action:disabled{opacity:.4;cursor:not-allowed}.range{width:100%;accent-color:var(--gold)}.range-label{display:flex;justify-content:space-between;color:var(--muted);font-size:12px}.readout{display:grid;grid-template-columns:1fr 1fr;gap:8px}.readout div{border:1px solid var(--line);border-radius:12px;padding:9px}.readout b{display:block;color:var(--gold);font-size:18px}.readout small{color:var(--muted);font-size:11px}.legend{display:flex;flex-wrap:wrap;gap:14px;margin-top:14px;padding:12px 15px;border-radius:15px;color:var(--muted);font-size:12px}.dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:5px}.dot.gold{background:var(--gold)}.dot.cyan{background:var(--cyan)}.dot.green{background:var(--green)}
-    .info{margin-top:14px;display:grid;grid-template-columns:repeat(3,1fr);gap:14px}.info .panel{min-height:125px}.info p{margin:0;color:var(--muted);font-size:13px;line-height:1.65}.info strong{color:var(--text)}
-    .notice{position:absolute;left:50%;top:18px;transform:translateX(-50%) translateY(-10px);opacity:0;transition:.3s;pointer-events:none;background:rgba(5,12,26,.88);border:1px solid var(--gold);color:var(--gold);padding:9px 16px;border-radius:999px;font-size:13px;white-space:nowrap}.notice.show{opacity:1;transform:translateX(-50%)}
-    @media(max-width:820px){.layout{grid-template-columns:1fr}.stage-panel{min-height:540px}.viewport{min-height:430px}.sidebar{display:grid;grid-template-columns:1fr 1fr}.sidebar .wide{grid-column:1/-1}.info{grid-template-columns:1fr}.top{align-items:flex-start}.back{font-size:12px}}
-    @media(max-width:520px){.shell{padding:10px 10px 30px}.sidebar{display:flex}.stage-panel{padding:13px}.viewport{min-height:390px}.top{padding:12px}.brand p{font-size:11px}}
+    :root {
+      color-scheme: dark;
+      --bg: #050b18;
+      --panel: rgba(10, 22, 42, .88);
+      --line: rgba(172, 211, 255, .2);
+      --text: #f4f8ff;
+      --muted: #a9bad3;
+      --gold: #ffd166;
+      --cyan: #73ddff;
+      --green: #72e0a8;
+    }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; min-height: 100%; background: var(--bg); color: var(--text); font-family: system-ui, -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif; }
+    body { overflow-x: hidden; }
+    .shell { width: min(1180px, 100%); margin: 0 auto; padding: 20px 16px 48px; }
+    .top { display: flex; align-items: center; justify-content: space-between; gap: 18px; border: 1px solid var(--line); background: var(--panel); border-radius: 20px; padding: 15px 18px; }
+    .brand h1 { margin: 0; font-size: clamp(20px, 4vw, 32px); color: var(--gold); }
+    .brand p { margin: 4px 0 0; color: var(--muted); font-size: 13px; }
+    .back { color: var(--muted); text-decoration: none; border: 1px solid var(--line); padding: 9px 13px; border-radius: 999px; white-space: nowrap; }
+    .back:hover { color: var(--text); border-color: var(--gold); }
+    .layout { display: grid; grid-template-columns: minmax(0, 1fr) 310px; gap: 14px; margin-top: 14px; }
+    .panel { border: 1px solid var(--line); background: var(--panel); border-radius: 20px; padding: 18px; }
+    .stage-box { display: flex; flex-direction: column; min-height: 610px; }
+    .stage-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+    .stage-head h2 { margin: 0; font-size: 20px; }
+    .status { font-size: 12px; color: var(--green); border: 1px solid rgba(114, 224, 168, .3); padding: 6px 10px; border-radius: 999px; }
+    .help { color: var(--muted); font-size: 13px; margin: 9px 0 13px; }
+    .viewport { position: relative; flex: 1; min-height: 500px; border-radius: 15px; overflow: hidden; border: 1px solid var(--line); background: #0a1628; }
+    .viewport canvas { display: block; width: 100%; height: 100%; }
+    .notice { position: absolute; left: 50%; top: 16px; transform: translate(-50%, -10px); opacity: 0; transition: .25s; pointer-events: none; background: rgba(5, 12, 26, .9); border: 1px solid var(--gold); color: var(--gold); padding: 8px 15px; border-radius: 999px; font-size: 13px; white-space: nowrap; z-index: 5; }
+    .notice.show { opacity: 1; transform: translate(-50%, 0); }
+    .sidebar { display: flex; flex-direction: column; gap: 14px; }
+    .sidebar h3 { margin: 0 0 12px; font-size: 17px; }
+    .parts { display: grid; gap: 8px; }
+    .part-btn { width: 100%; text-align: left; border: 1px solid var(--line); background: rgba(255, 255, 255, .05); color: var(--text); border-radius: 12px; padding: 10px 11px; cursor: pointer; font: inherit; }
+    .part-btn:hover, .part-btn.active { border-color: var(--gold); background: rgba(255, 209, 102, .12); }
+    .part-btn span { display: block; color: var(--muted); font-size: 11px; margin-top: 2px; }
+    .actions { display: grid; gap: 9px; }
+    .action { width: 100%; text-align: center; border: 1px solid var(--line); background: rgba(255, 255, 255, .05); color: var(--text); border-radius: 12px; padding: 11px; cursor: pointer; font: inherit; }
+    .action.primary { color: #14213b; background: var(--gold); border-color: var(--gold); font-weight: 800; }
+    .action.green { color: #102c25; background: var(--green); border-color: var(--green); font-weight: 800; }
+    .action:disabled { opacity: .4; cursor: not-allowed; }
+    .range { width: 100%; accent-color: var(--gold); }
+    .range-label { display: flex; justify-content: space-between; color: var(--muted); font-size: 12px; margin-bottom: 6px; }
+    .readout { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .readout div { border: 1px solid var(--line); border-radius: 12px; padding: 9px; }
+    .readout b { display: block; color: var(--gold); font-size: 18px; font-variant-numeric: tabular-nums; }
+    .readout small { color: var(--muted); font-size: 11px; }
+    .legend { display: flex; flex-wrap: wrap; gap: 14px; margin-top: 14px; padding: 12px 15px; border: 1px solid var(--line); background: var(--panel); border-radius: 15px; color: var(--muted); font-size: 12px; }
+    .dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 5px; }
+    .dot.gold { background: var(--gold); }
+    .dot.cyan { background: var(--cyan); }
+    .dot.green { background: var(--green); }
+    .info { margin-top: 14px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+    .info h3 { margin: 0 0 8px; font-size: 15px; }
+    .info p { margin: 0; color: var(--muted); font-size: 13px; line-height: 1.65; }
+    @media (max-width: 820px) {
+      .layout { grid-template-columns: 1fr; }
+      .stage-box { min-height: 540px; }
+      .viewport { min-height: 420px; }
+      .info { grid-template-columns: 1fr; }
+      .top { align-items: flex-start; }
+    }
   </style>
-  <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+      }
+    }
+  </script>
 </head>
 <body>
-  <div id="scene"></div>
   <main class="shell">
-    <header class="top"><div class="brand"><h1>🚀 猎鹰 9 号 · 3D 发射实验室</h1><p>拖动场景查看火箭｜选择部件手动拆解｜观看分级与一级回收模拟</p></div><a class="back" href="../portal/index.html">返回好奇星球</a></header>
+    <header class="top">
+      <div class="brand">
+        <h1>🚀 猎鹰 9 号 · 3D 实验室</h1>
+        <p>拖动旋转 · 滚轮缩放 · 手动拆解 · 分级发射与一级回收</p>
+      </div>
+      <a class="back" href="../portal/index.html">返回好奇星球</a>
+    </header>
+
     <div class="layout">
-      <section class="panel stage-panel">
-        <div class="stage-head"><h2>三维观察舱</h2><span id="status" class="status">待机 · 观察模式</span></div>
-        <p class="stage-help">鼠标拖动旋转，滚轮缩放。拆解后可以单独拖动每一级，右侧按钮可恢复总装。</p>
-        <div class="viewport"><div id="notice" class="notice"></div></div>
+      <section class="panel stage-box">
+        <div class="stage-head">
+          <h2>三维观察舱</h2>
+          <span id="status" class="status">待机 · 观察模式</span>
+        </div>
+        <p class="help">拖动场景旋转视角，滚轮缩放。拆解后每个部件会真实分开，可逐个点击查看。</p>
+        <div class="viewport" id="viewport">
+          <div class="notice" id="notice"></div>
+        </div>
       </section>
+
       <aside class="sidebar">
-        <section class="panel wide"><h3>🔧 手动拆解</h3><div id="parts" class="parts"></div></section>
-        <section class="panel"><h3>🎛️ 视角与拆解距离</h3><div class="range-label"><span>收拢</span><span id="explodeValue">0%</span><span>完全展开</span></div><input id="explodeRange" class="range" type="range" min="0" max="100" value="0"></section>
-        <section class="panel"><h3>🔥 发射实验</h3><div class="actions"><button id="assembleBtn" class="action">恢复总装</button><button id="launchBtn" class="action primary">开始倒计时</button><button id="resetBtn" class="action" disabled>重置实验</button></div></section>
-        <section class="panel"><h3>📡 实验读数</h3><div class="readout"><div><b id="altitude">0</b><small>高度（米）</small></div><div><b id="velocity">0</b><small>速度（m/s）</small></div><div><b id="phase">观察</b><small>飞行阶段</small></div><div><b id="engine">关闭</b><small>Merlin 引擎</small></div></div></section>
+        <section class="panel">
+          <h3>🔧 手动拆解</h3>
+          <div class="parts" id="parts"></div>
+        </section>
+        <section class="panel">
+          <h3>📐 拆解距离</h3>
+          <div class="range-label"><span>收拢</span><span id="explodeValue">0%</span><span>完全展开</span></div>
+          <input class="range" id="explodeRange" type="range" min="0" max="100" value="0" />
+        </section>
+        <section class="panel">
+          <h3>🔥 发射实验</h3>
+          <div class="actions">
+            <button class="action" id="assembleBtn">恢复总装</button>
+            <button class="action primary" id="launchBtn">开始倒计时</button>
+            <button class="action" id="resetBtn" disabled>重置实验</button>
+          </div>
+        </section>
+        <section class="panel">
+          <h3>📊 实验读数</h3>
+          <div class="readout">
+            <div><b id="altitude">0</b><small>高度（米）</small></div>
+            <div><b id="velocity">0</b><small>速度（米/秒）</small></div>
+            <div><b id="phase">观察</b><small>飞行阶段</small></div>
+            <div><b id="engine">关闭</b><small>梅林发动机</small></div>
+          </div>
+        </section>
       </aside>
     </div>
-    <div class="legend"><span><i class="dot gold"></i>可拆解部件</span><span><i class="dot cyan"></i>透明观察层</span><span><i class="dot green"></i>一级回收路径</span><span>物理启发的科普模拟，不代表真实飞控数据</span></div>
-    <div class="info"><section class="panel"><h3>整流罩</h3><p>保护卫星穿过大气层。进入太空后分离，让载荷继续前进。</p></section><section class="panel"><h3>二级</h3><p>Merlin Vacuum 引擎把载荷送入目标轨道。它和一级之间由级间段连接。</p></section><section class="panel"><h3>一级回收</h3><p>一级关机、分离、翻转，再点火减速，最后用着陆腿落回平台。</p></section></div>
+
+    <div class="legend">
+      <span><i class="dot gold"></i>可拆解部件</span>
+      <span><i class="dot cyan"></i>透明观察层</span>
+      <span><i class="dot green"></i>一级回收路径</span>
+      <span>物理启发的科普模拟，不代表真实飞控数据</span>
+    </div>
+
+    <div class="info">
+      <section class="panel"><h3>整流罩</h3><p>保护卫星穿过大气层，进入太空后像贝壳一样张开分离，让载荷继续前进。</p></section>
+      <section class="panel"><h3>二级</h3><p>真空版梅林发动机把载荷送入目标轨道，与一级之间由级间段连接。</p></section>
+      <section class="panel"><h3>一级回收</h3><p>一级关机后分离、翻转，再点火减速，最后展开着陆腿稳稳落回平台。</p></section>
+    </div>
   </main>
+
   <script type="module">
     import * as THREE from 'three';
     import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
-    const mount=document.querySelector('#scene'), viewport=document.querySelector('.viewport');
-    const scene=new THREE.Scene(); scene.fog=new THREE.Fog(0x09182b,28,105);
-    const camera=new THREE.PerspectiveCamera(42,1,.1,180); camera.position.set(10,9,17);
-    const renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance'}); renderer.setPixelRatio(Math.min(devicePixelRatio,1.7)); renderer.shadowMap.enabled=true; renderer.shadowMap.type=THREE.PCFSoftShadowMap; viewport.appendChild(renderer.domElement);
-    const controls=new OrbitControls(camera,renderer.domElement); controls.enableDamping=true; controls.target.set(0,7,0); controls.minDistance=8; controls.maxDistance=35;
-    const hemi=new THREE.HemisphereLight(0xaedcff,0x183c32,2.2);scene.add(hemi); const sun=new THREE.DirectionalLight(0xffe4b0,3.5);sun.position.set(-12,25,14);sun.castShadow=true;scene.add(sun);
-    const world=new THREE.Group();scene.add(world); const rocket=new THREE.Group();rocket.position.y=3;world.add(rocket); const exhaust=new THREE.Group();scene.add(exhaust);
-    const mat=(color,opts={})=>new THREE.MeshStandardMaterial({color,roughness:.56,...opts});
-    const parts={};
-    function mesh(geo,material,parent=rocket){const m=new THREE.Mesh(geo,material);m.castShadow=true;m.receiveShadow=true;parent.add(m);return m}
-    function cylinder(r1,r2,h,color,y,parent=rocket){const m=mesh(new THREE.CylinderGeometry(r1,r2,h,32),mat(color),parent);m.position.y=y;return m}
-    function buildRocket(){
-      parts.fairing=new THREE.Group(); parts.fairing.position.y=14.7; rocket.add(parts.fairing); mesh(new THREE.ConeGeometry(2.05,4.5,32),mat(0xe8f1ff,{metalness:.25,roughness:.25}),parts.fairing); cylinder(2.05,2.05,.42,0xcbd8e5,12.45,parts.fairing);
-      parts.second=new THREE.Group();parts.second.position.y=9.5;rocket.add(parts.second);cylinder(1.75,1.75,6.3,0x273252,0,parts.second);cylinder(1.15,1.15,.18,0xffd166,-3.1,parts.second); const vac=cylinder(.7,.82,.32,0x20283e,-3.35,parts.second);vac.userData.label='Merlin Vacuum';
-      parts.interstage=new THREE.Group();parts.interstage.position.y=5.95;rocket.add(parts.interstage);cylinder(1.9,1.9,.7,0x111a31,0,parts.interstage);cylinder(1.72,1.72,.12,0x57bdd4,.18,parts.interstage);
-      parts.first=new THREE.Group();parts.first.position.y=-1.6;rocket.add(parts.first);cylinder(1.86,1.86,9.8,0x202b51,0,parts.first);cylinder(1.88,1.88,.15,0x8994a8,4.78,parts.first);cylinder(1.7,1.7,.18,0x3d4a6b,-4.9,parts.first);
-      for(let i=0;i<4;i++){const a=i*Math.PI/2;const fin=mesh(new THREE.BoxGeometry(.14,2.3,1.35),mat(0x667083),parts.first);fin.position.set(Math.cos(a)*2.02,-1.2,Math.sin(a)*2.02);fin.rotation.y=-a;}
-      parts.legs=new THREE.Group();parts.legs.position.y=-6.8;rocket.add(parts.legs); for(const s of [-1,1]){const leg=mesh(new THREE.BoxGeometry(.16,2.8,.16),mat(0xb4bfce),parts.legs);leg.position.set(s*1.48,-.8,0);leg.rotation.z=s*.42;const foot=mesh(new THREE.BoxGeometry(1.2,.12,.65),mat(0x8b96a7),parts.legs);foot.position.set(s*2.05,-2.05,0);}
-      parts.engines=new THREE.Group();parts.engines.position.y=-6.65;rocket.add(parts.engines);for(let i=0;i<9;i++){const a=i*Math.PI*2/9;const e=cylinder(.28,.34,.38,0x171e2d,-.15,parts.engines);e.position.x=Math.cos(a)*1.08;e.position.z=Math.sin(a)*1.08;}
-      Object.entries(parts).forEach(([id,g])=>{g.userData.base=g.position.clone();g.userData.id=id;});
+
+    const viewport = document.querySelector('#viewport');
+    const statusEl = document.querySelector('#status');
+    const noticeEl = document.querySelector('#notice');
+    const partsEl = document.querySelector('#parts');
+    const explodeRange = document.querySelector('#explodeRange');
+    const explodeValue = document.querySelector('#explodeValue');
+    const altitudeEl = document.querySelector('#altitude');
+    const velocityEl = document.querySelector('#velocity');
+    const phaseEl = document.querySelector('#phase');
+    const engineEl = document.querySelector('#engine');
+
+    // ---------- 场景 ----------
+    const scene = new THREE.Scene();
+    scene.background = new THREE.Color(0x0a1628);
+    scene.fog = new THREE.Fog(0x0a1628, 40, 130);
+
+    const camera = new THREE.PerspectiveCamera(45, 1, 0.1, 300);
+    camera.position.set(11, 9, 19);
+
+    const renderer = new THREE.WebGLRenderer({ antialias: true });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.8));
+    renderer.shadowMap.enabled = true;
+    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    viewport.appendChild(renderer.domElement);
+
+    const controls = new OrbitControls(camera, renderer.domElement);
+    controls.enableDamping = true;
+    controls.dampingFactor = 0.08;
+    controls.target.set(0, 8, 0);
+    controls.minDistance = 8;
+    controls.maxDistance = 40;
+    controls.maxPolarAngle = Math.PI * 0.495;
+
+    const hemi = new THREE.HemisphereLight(0xaedcff, 0x183c32, 2.1);
+    scene.add(hemi);
+    const sun = new THREE.DirectionalLight(0xffe4b0, 3.2);
+    sun.position.set(-14, 28, 16);
+    sun.castShadow = true;
+    sun.shadow.mapSize.set(1024, 1024);
+    sun.shadow.camera.left = -30;
+    sun.shadow.camera.right = 30;
+    sun.shadow.camera.top = 40;
+    sun.shadow.camera.bottom = -15;
+    scene.add(sun);
+
+    const world = new THREE.Group();
+    scene.add(world);
+
+    const material = (color, extra = {}) => new THREE.MeshStandardMaterial({
+      color,
+      roughness: 0.55,
+      metalness: 0.15,
+      ...extra
+    });
+
+    function addBox(parent, w, h, d, color, x, y, z) {
+      const mesh = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), material(color));
+      mesh.position.set(x, y, z);
+      mesh.castShadow = true;
+      mesh.receiveShadow = true;
+      parent.add(mesh);
+      return mesh;
     }
+
+    function addCylinder(parent, rTop, rBottom, h, color, y, segments = 32) {
+      const mesh = new THREE.Mesh(new THREE.CylinderGeometry(rTop, rBottom, h, segments), material(color));
+      mesh.position.y = y;
+      mesh.castShadow = true;
+      mesh.receiveShadow = true;
+      parent.add(mesh);
+      return mesh;
+    }
+
+    // ---------- 地面与发射台 ----------
+    const ground = new THREE.Mesh(
+      new THREE.PlaneGeometry(220, 160),
+      material(0x1d4a44, { roughness: 1 })
+    );
+    ground.rotation.x = -Math.PI / 2;
+    ground.position.y = -9.2;
+    ground.receiveShadow = true;
+    world.add(ground);
+
+    const pad = new THREE.Mesh(
+      new THREE.CylinderGeometry(7.5, 7.5, 0.4, 48),
+      material(0x5b6d80)
+    );
+    pad.position.y = -8.95;
+    pad.receiveShadow = true;
+    world.add(pad);
+
+    const tower = addCylinder(world, 0.28, 0.32, 14, 0x687486, -2.2);
+    tower.position.x = 4.5;
+    for (let i = -8; i <= 4; i += 2) {
+      addBox(world, 5, 0.12, 0.12, 0x687486, 2.2, i, 0);
+    }
+
+    // ---------- 火箭 ----------
+    const rocket = new THREE.Group();
+    rocket.position.y = 3;
+    world.add(rocket);
+
+    const parts = {};
+
+    function buildRocket() {
+      // 整流罩
+      const fairing = new THREE.Group();
+      fairing.position.y = 14.7;
+      rocket.add(fairing);
+      const nose = new THREE.Mesh(
+        new THREE.ConeGeometry(2.05, 4.6, 32),
+        material(0xe8f1ff, { metalness: 0.25, roughness: 0.3 })
+      );
+      nose.castShadow = true;
+      fairing.add(nose);
+      addCylinder(fairing, 2.05, 2.05, 0.45, 0xcbd8e5, -2.4);
+      parts.fairing = fairing;
+
+      // 二级
+      const second = new THREE.Group();
+      second.position.y = 9.4;
+      rocket.add(second);
+      addCylinder(second, 1.75, 1.75, 6.4, 0x273252, 0);
+      addCylinder(second, 1.18, 1.18, 0.2, 0xffd166, -3.15);
+      addCylinder(second, 0.72, 0.84, 0.35, 0x20283e, -3.4);
+      parts.second = second;
+
+      // 级间段
+      const interstage = new THREE.Group();
+      interstage.position.y = 5.9;
+      rocket.add(interstage);
+      addCylinder(interstage, 1.9, 1.9, 0.75, 0x111a31, 0);
+      addCylinder(interstage, 1.72, 1.72, 0.14, 0x57bdd4, 0.2);
+      parts.interstage = interstage;
+
+      // 一级
+      const first = new THREE.Group();
+      first.position.y = -1.6;
+      rocket.add(first);
+      addCylinder(first, 1.86, 1.86, 9.9, 0x202b51, 0);
+      addCylinder(first, 1.9, 1.9, 0.16, 0x8994a8, 4.8);
+      addCylinder(first, 1.72, 1.72, 0.2, 0x3d4a6b, -4.95);
+      for (let i = 0; i < 4; i++) {
+        const angle = (i * Math.PI) / 2;
+        const fin = addBox(first, 0.16, 2.4, 1.4, 0x667083,
+          Math.cos(angle) * 2.05, -1.2, Math.sin(angle) * 2.05);
+        fin.rotation.y = -angle;
+      }
+      parts.first = first;
+
+      // 着陆腿
+      const legs = new THREE.Group();
+      legs.position.y = -6.75;
+      rocket.add(legs);
+      for (const side of [-1, 1]) {
+        const leg = addBox(legs, 0.18, 2.9, 0.18, 0xb4bfce, side * 1.5, -0.7, 0);
+        leg.rotation.z = side * 0.45;
+        addBox(legs, 1.3, 0.14, 0.7, 0x8b96a7, side * 2.1, -2.05, 0);
+      }
+      parts.legs = legs;
+
+      // 九台发动机
+      const engines = new THREE.Group();
+      engines.position.y = -6.6;
+      rocket.add(engines);
+      addCylinder(engines, 1.45, 1.45, 0.22, 0x141b28, -0.1);
+      for (let i = 0; i < 9; i++) {
+        const angle = (i * Math.PI * 2) / 9;
+        const bell = addCylinder(engines, 0.27, 0.36, 0.42, 0x1b2432, -0.3);
+        bell.position.x = Math.cos(angle) * 1.1;
+        bell.position.z = Math.sin(angle) * 1.1;
+      }
+      parts.engines = engines;
+    }
+
     buildRocket();
-    const ground=mesh(new THREE.PlaneGeometry(180,120),mat(0x214d48,{roughness:1}),world);ground.rotation.x=-Math.PI/2;ground.position.y=-9.2;ground.receiveShadow=true;
-    const pad=mesh(new THREE.CylinderGeometry(7,7,.35,48),mat(0x566476),world);pad.position.set(0,-8.95,0); const tower=mesh(new THREE.CylinderGeometry(.25,.25,13,12),mat(0x687486),world);tower.position.set(4,-2.5,0);for(let y=-8;y<3;y+=2)mesh(new THREE.BoxGeometry(5,.12,.12),mat(0x687486),world).position.set(2,y,0);
-    for(let i=0;i<90;i++){const s=mesh(new THREE.SphereGeometry(.035+Math.random()*.07,5,5),mat(0xffffff,{emissive:0x8eb9ff,emissiveIntensity:.8}),scene);s.position.set((Math.random()-.5)*100,Math.random()*65-5,(Math.random()-.5)*55-20);}
-    const labels={fairing:['整流罩','保护卫星的“帽子”'],second:['二级','把载荷送入轨道'],interstage:['级间段','连接两级火箭'],first:['一级助推器','9 台 Merlin 引擎'],legs:['着陆腿','回收时展开'],engines:['Merlin 引擎','一级的九台发动机']};
-    const partsEl=document.querySelector('#parts');Object.entries(labels).forEach(([id,[title,desc]])=>{const b=document.createElement('button');b.className='part-btn';b.dataset.id=id;b.innerHTML=`${title}<span>${desc}</span>`;b.onclick=()=>focusPart(id);partsEl.appendChild(b)});
-    let explode=0,mode='idle',time=0,last=performance.now(),launchStart=0,phase='观察',velocity=0,altitude=0;
-    const notice=document.querySelector('#notice');function toast(text){notice.textContent=text;notice.classList.add('show');clearTimeout(toast.t);toast.t=setTimeout(()=>notice.classList.remove('show'),1800)}
-    function applyExplode(){const v=explode/100;const offsets={fairing:7,second:3.7,interstage:1.3,first:-1.2,legs:-3.5,engines:-3.8};Object.entries(parts).forEach(([id,g])=>{const b=g.userData.base;g.position.y=b.y+offsets[id]*v;});document.querySelector('#explodeValue').textContent=`${Math.round(explode)}%`}
-    function focusPart(id){document.querySelectorAll('.part-btn').forEach(b=>b.classList.toggle('active',b.dataset.id===id));explode=Math.max(explode,55);document.querySelector('#explodeRange').value=explode;applyExplode();const [title,desc]=labels[id];toast(`${title}：${desc}`);controls.target.set(0,rocket.position.y+parts[id].position.y,0)}
-    document.querySelector('#explodeRange').oninput=e=>{explode=+e.target.value;applyExplode()};document.querySelector('#assembleBtn').onclick=()=>{explode=0;document.querySelector('#explodeRange').value=0;applyExplode();toast('已恢复总装')};
-    function setReadouts(){document.querySelector('#altitude').textContent=Math.max(0,Math.round(altitude));document.querySelector('#velocity').textContent=Math.max(0,Math.round(velocity));document.querySelector('#phase').textContent=phase;document.querySelector('#engine').textContent=mode==='launch'?'点火':'关闭'}
-    function resetLaunch(){mode='idle';time=0;rocket.position.set(0,3,0);world.position.set(0,0,0);rocket.rotation.set(0,0,0);phase='观察';altitude=0;velocity=0;document.querySelector('#status').textContent='待机 · 观察模式';document.querySelector('#launchBtn').disabled=false;document.querySelector('#resetBtn').disabled=true;setReadouts()}
-    function startLaunch(){if(mode!=='idle')return;explode=0;document.querySelector('#explodeRange').value=0;applyExplode();mode='countdown';time=0;document.querySelector('#launchBtn').disabled=true;document.querySelector('#resetBtn').disabled=false;toast('T−10 秒：检查发动机与级间段');}
-    document.querySelector('#launchBtn').onclick=startLaunch;document.querySelector('#resetBtn').onclick=resetLaunch;
-    function smoke(){for(let i=0;i<4;i++){const p=mesh(new THREE.SphereGeometry(.25+Math.random()*.35,8,8),mat(0xffd166,{emissive:0xff5a24,emissiveIntensity:1}),exhaust);p.position.set((Math.random()-.5)*2,-9+Math.random()*1.5,(Math.random()-.5)*2);p.userData.life=1;p.userData.v=new THREE.Vector3((Math.random()-.5)*.08,.05+Math.random()*.14,(Math.random()-.5)*.08);}}
-    function updateLaunch(dt){if(mode==='countdown'){time+=dt;phase=time<3?'T−'+Math.max(0,Math.ceil(10-time*3)):'点火';document.querySelector('#status').textContent=`倒计时 · ${phase}`;if(time>3){mode='launch';time=0;toast('Merlin 9 引擎点火！');}}
-      else if(mode==='launch'){time+=dt;const t=time;velocity=Math.min(780,velocity+dt*210);altitude=Math.min(70000,altitude+velocity*dt);rocket.position.y=3+t*t*1.25;phase=t<5?'起飞':t<9?'一级燃烧':'级间分离';if(t>8&&t<8+dt){parts.first.visible=false;parts.legs.visible=false;parts.engines.visible=false;toast('一级分离，二级继续加速');}if(t>14){mode='landing';time=0;parts.first.visible=true;parts.legs.visible=true;parts.engines.visible=true;rocket.position.y=3;phase='一级回收';toast('一级翻转，开始回收点火');}smoke();}
-      else if(mode==='landing'){time+=dt;velocity=Math.max(0,velocity-dt*180);altitude=Math.max(0,altitude-dt*260);phase=time<5?'回收减速':'着陆下降';rocket.position.y=3+Math.max(0,(5-time)*.6);rocket.rotation.z=Math.sin(time*3)*.03;smoke();if(time>7){mode='complete';phase='回收成功';velocity=0;altitude=0;document.querySelector('#status').textContent='实验完成 · 一级回收成功';toast('着陆腿展开，一级稳稳站住啦！');}}
-      exhaust.children.forEach(p=>{p.position.addScaledVector(p.userData.v,dt*18);p.scale.multiplyScalar(.95);p.userData.life-=dt;if(p.userData.life<=0)exhaust.remove(p)});setReadouts();
+
+    const partLabels = {
+      fairing: ['整流罩', '保护卫星的帽子，入轨前分离'],
+      second: ['二级', '真空版梅林发动机，送入轨道'],
+      interstage: ['级间段', '连接一二级的黑色腰带'],
+      first: ['一级助推器', '九台梅林发动机，回收复用'],
+      legs: ['着陆腿', '回收时展开，稳稳站住'],
+      engines: ['梅林发动机', '一级的九台发动机']
+    };
+
+    for (const [id, [title, desc]] of Object.entries(partLabels)) {
+      const button = document.createElement('button');
+      button.className = 'part-btn';
+      button.dataset.part = id;
+      button.innerHTML = `${title}<span>${desc}</span>`;
+      button.addEventListener('click', () => focusPart(id));
+      partsEl.appendChild(button);
     }
-    function resize(){const r=viewport.getBoundingClientRect();renderer.setSize(r.width,r.height,false);camera.aspect=r.width/r.height;camera.updateProjectionMatrix()}addEventListener('resize',resize);resize();resetLaunch();
-    function loop(now){const dt=Math.min((now-last)/1000,.05);last=now;if(mode!=='idle'&&mode!=='complete')updateLaunch(dt);controls.update();renderer.render(scene,camera);requestAnimationFrame(loop)}requestAnimationFrame(loop);
+
+    Object.values(parts).forEach((group) => {
+      group.userData.baseY = group.position.y;
+      group.userData.baseX = group.position.x;
+      group.userData.baseZ = group.position.z;
+    });
+
+    // ---------- 星空 ----------
+    for (let i = 0; i < 120; i++) {
+      const star = new THREE.Mesh(
+        new THREE.SphereGeometry(0.03 + Math.random() * 0.06, 5, 5),
+        new THREE.MeshBasicMaterial({ color: 0xdfeeff })
+      );
+      star.position.set(
+        (Math.random() - 0.5) * 120,
+        Math.random() * 70 - 5,
+        -10 - Math.random() * 80
+      );
+      scene.add(star);
+    }
+
+    // ---------- 状态 ----------
+    let explode = 0;
+    let mode = 'idle';
+    let phaseTime = 0;
+    let lastTime = performance.now();
+    let velocity = 0;
+    let altitude = 0;
+    const exhaust = new THREE.Group();
+    scene.add(exhaust);
+
+    const offsets = { fairing: 7, second: 3.8, interstage: 1.3, first: -1.3, legs: -3.6, engines: -3.9 };
+
+    function toast(text) {
+      noticeEl.textContent = text;
+      noticeEl.classList.add('show');
+      clearTimeout(toast.timer);
+      toast.timer = setTimeout(() => noticeEl.classList.remove('show'), 1800);
+    }
+
+    function applyExplode() {
+      const factor = explode / 100;
+      for (const [id, group] of Object.entries(parts)) {
+        group.position.y = group.userData.baseY + offsets[id] * factor;
+      }
+      explodeValue.textContent = `${Math.round(explode)}%`;
+    }
+
+    function focusPart(id) {
+      document.querySelectorAll('.part-btn').forEach((button) => {
+        button.classList.toggle('active', button.dataset.part === id);
+      });
+      explode = Math.max(explode, 55);
+      explodeRange.value = explode;
+      applyExplode();
+      const [title, desc] = partLabels[id];
+      toast(`${title}：${desc}`);
+      const targetY = rocket.position.y + parts[id].position.y;
+      controls.target.set(0, Math.max(1, targetY), 0);
+    }
+
+    explodeRange.addEventListener('input', (event) => {
+      explode = Number(event.target.value);
+      applyExplode();
+    });
+
+    document.querySelector('#assembleBtn').addEventListener('click', () => {
+      explode = 0;
+      explodeRange.value = 0;
+      applyExplode();
+      toast('已恢复总装，等待发射');
+    });
+
+    function setReadout() {
+      altitudeEl.textContent = Math.max(0, Math.round(altitude));
+      velocityEl.textContent = Math.max(0, Math.round(velocity));
+      phaseEl.textContent = mode === 'idle' ? '观察' : phase;
+      engineEl.textContent = mode === 'ascent' || mode === 'descent' ? '点火' : '关闭';
+    }
+
+    function resetLaunch() {
+      mode = 'idle';
+      phaseTime = 0;
+      rocket.position.set(0, 3, 0);
+      rocket.rotation.set(0, 0, 0);
+      velocity = 0;
+      altitude = 0;
+      exhaust.clear();
+      parts.first.visible = true;
+      parts.legs.visible = true;
+      parts.engines.visible = true;
+      parts.fairing.visible = true;
+      parts.second.visible = true;
+      parts.interstage.visible = true;
+      statusEl.textContent = '待机 · 观察模式';
+      document.querySelector('#launchBtn').disabled = false;
+      document.querySelector('#resetBtn').disabled = true;
+      setReadout();
+    }
+
+    const stages = [
+      { time: 10, label: 'T−10 秒', note: '检查发动机与级间段' },
+      { time: 7, label: 'T−7 秒', note: '强冷启动，液氧流动' },
+      { time: 3, label: 'T−3 秒', note: '点火器就位' },
+      { time: 0, label: '点火', note: '九台梅林发动机点火！' }
+    ];
+
+    function startLaunch() {
+      if (mode !== 'idle') return;
+      explode = 0;
+      explodeRange.value = 0;
+      applyExplode();
+      mode = 'countdown';
+      phaseTime = 0;
+      phase = '倒计时';
+      document.querySelector('#launchBtn').disabled = true;
+      document.querySelector('#resetBtn').disabled = false;
+      toast('T−10 秒：检查发动机与级间段');
+    }
+
+    document.querySelector('#launchBtn').addEventListener('click', startLaunch);
+    document.querySelector('#resetBtn').addEventListener('click', resetLaunch);
+
+    function spawnExhaust(count, spread) {
+      for (let i = 0; i < count; i++) {
+        const puff = new THREE.Mesh(
+          new THREE.SphereGeometry(0.24 + Math.random() * 0.3, 7, 7),
+          new THREE.MeshBasicMaterial({ color: Math.random() > 0.4 ? 0xffd166 : 0xff7f50 })
+        );
+        puff.position.set(
+          (Math.random() - 0.5) * spread,
+          rocket.position.y - 7.5 + Math.random() * 1.2,
+          (Math.random() - 0.5) * spread
+        );
+        puff.userData.velocity = new THREE.Vector3(
+          (Math.random() - 0.5) * 0.6,
+          -0.8 - Math.random() * 1.6,
+          (Math.random() - 0.5) * 0.6
+        );
+        puff.userData.life = 1;
+        exhaust.add(puff);
+      }
+    }
+
+    function updateExhaust(dt) {
+      for (let i = exhaust.children.length - 1; i >= 0; i--) {
+        const puff = exhaust.children[i];
+        puff.position.addScaledVector(puff.userData.velocity, dt * 14);
+        puff.scale.multiplyScalar(0.94);
+        puff.userData.life -= dt * 1.1;
+        if (puff.userData.life <= 0) exhaust.remove(puff);
+      }
+    }
+
+    function updateLaunch(dt) {
+      if (mode === 'countdown') {
+        phaseTime += dt;
+        const remaining = Math.max(0, 10 - phaseTime);
+        phase = `T−${Math.ceil(remaining)}`;
+        statusEl.textContent = `倒计时 · ${phase}`;
+        const stage = stages.find((item) => phaseTime >= 10 - item.time);
+        if (stage && phaseTime < 10) toast(`${stage.label}：${stage.note}`);
+        if (phaseTime >= 10) {
+          mode = 'ascent';
+          phaseTime = 0;
+          phase = '起飞';
+          toast('九台梅林发动机点火，火箭离开发射台！');
+        }
+      } else if (mode === 'ascent') {
+        phaseTime += dt;
+        velocity = Math.min(760, velocity + dt * 240);
+        altitude = Math.min(68000, altitude + velocity * dt);
+        rocket.position.y = 3 + phaseTime * phaseTime * 1.6 + phaseTime * 4;
+        if (phaseTime > 3.5 && phaseTime < 3.5 + dt) {
+          explode = 70;
+          explodeRange.value = 70;
+          phase = '一级分离';
+          toast('一级关机并分离，二级继续加速');
+        }
+        if (phaseTime > 7) {
+          mode = 'descent';
+          phaseTime = 0;
+          phase = '一级回收';
+          explode = 0;
+          explodeRange.value = 0;
+          applyExplode();
+          rocket.position.set(0, 26, 0);
+          rocket.rotation.set(0, 0, Math.PI); // 翻转返回
+          toast('一级翻转，开始回收点火');
+        }
+        if (phaseTime > 0.4) spawnExhaust(mode === 'ascent' ? 3 : 0, 2.2);
+      } else if (mode === 'descent') {
+        phaseTime += dt;
+        velocity = Math.max(0, 220 - phaseTime * 55);
+        altitude = Math.max(0, 26000 - phaseTime * 3800);
+        rocket.position.y = Math.max(3, 26 - phaseTime * 3.2);
+        rocket.position.x = Math.sin(phaseTime * 0.9) * 1.6;
+        if (phaseTime > 1) spawnExhaust(2, 1.6);
+        if (rocket.position.y <= 3.05) {
+          mode = 'complete';
+          rocket.position.set(0, 3, 0);
+          rocket.rotation.set(0, 0, 0);
+          velocity = 0;
+          altitude = 0;
+          phase = '回收成功';
+          statusEl.textContent = '实验完成 · 一级回收成功';
+          toast('着陆腿展开，一级稳稳站住啦！');
+          if (window.parent !== window) {
+            window.parent.postMessage({
+              type: 'quiz-result',
+              topicId: 'falcon9-3d',
+              title: '猎鹰 9 号 3D 实验室',
+              emoji: '🚀',
+              score: 3,
+              total: 3
+            }, '*');
+          }
+        }
+      }
+      setReadout();
+    }
+
+    // ---------- 尺寸与循环 ----------
+    function resize() {
+      const rect = viewport.getBoundingClientRect();
+      renderer.setSize(rect.width, rect.height, false);
+      camera.aspect = rect.width / Math.max(1, rect.height);
+      camera.updateProjectionMatrix();
+    }
+
+    window.addEventListener('resize', resize);
+    resize();
+    applyExplode();
+    resetLaunch();
+
+    function loop(now) {
+      const dt = Math.min((now - lastTime) / 1000, 0.05);
+      lastTime = now;
+      if (mode !== 'idle') updateLaunch(dt);
+      updateExhaust(dt);
+      controls.update();
+      renderer.render(scene, camera);
+      requestAnimationFrame(loop);
+    }
+    requestAnimationFrame(loop);
   </script>
 </body>
 </html>
